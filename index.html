@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>A Lovely Wish 2027</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #1a0714;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff5f7;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas#scene {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; z-index: 1;
+    touch-action: none;
+    cursor: grab;
+  }
+  canvas#scene:active { cursor: grabbing; }
+
+  .serif { font-family: Georgia, "Times New Roman", "Palatino Linotype", serif; }
+
+  /* Stage 1: Entry Splash Screen */
+  #splash {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: auto;
+  }
+  #splash.hidden {
+    opacity: 0; transform: scale(1.06); pointer-events: none;
+  }
+  .splash-card {
+    position: relative;
+    width: min(92vw, 390px);
+    padding: 36px 26px 32px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(64, 15, 42, 0.72), rgba(26, 7, 20, 0.84));
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    box-shadow:
+      0 24px 70px rgba(8, 2, 8, 0.7),
+      inset 0 1px 0 rgba(255, 245, 247, 0.2),
+      0 0 50px rgba(244, 63, 94, 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    text-align: center;
+  }
+  .corner-spark {
+    position: absolute; width: 16px; height: 16px; pointer-events: none;
+    opacity: 0.88; animation: twinkle 2.8s ease-in-out infinite;
+  }
+  .cs-tl { top: 14px; left: 14px; }
+  .cs-tr { top: 14px; right: 14px; animation-delay: 0.7s; }
+  .cs-bl { bottom: 14px; left: 14px; animation-delay: 1.4s; }
+  .cs-br { bottom: 14px; right: 14px; animation-delay: 2.1s; }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.55; }
+    50% { transform: scale(1.2) rotate(18deg); opacity: 1; }
+  }
+  .splash-heart {
+    width: 92px; height: 92px; margin: 0 auto 14px;
+    filter: drop-shadow(0 0 18px rgba(244, 63, 94, 0.55));
+    animation: floatHeart 3.2s ease-in-out infinite;
+  }
+  @keyframes floatHeart {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-7px) scale(1.04); }
+  }
+  .splash-title {
+    font-size: clamp(28px, 7.6vw, 38px);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff5f7;
+    text-shadow: 0 2px 18px rgba(255, 143, 171, 0.45);
+    line-height: 1.15;
+  }
+  .splash-year {
+    font-size: clamp(44px, 12vw, 60px);
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 2px 0 8px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde68a 38%, #fbbf24 68%, #d97706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 12px rgba(251, 191, 36, 0.35));
+    line-height: 1.05;
+  }
+  .splash-sub {
+    font-size: 13px;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: rgba(255, 194, 212, 0.88);
+    margin-bottom: 26px;
+  }
+  .open-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 230, 138, 0.72);
+    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 45%, #fbbf24 100%);
+    color: #fff5f7;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.4px;
+    box-shadow: 0 10px 30px rgba(225, 29, 72, 0.45), 0 0 24px rgba(251, 191, 36, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .open-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 34px rgba(225, 29, 72, 0.58), 0 0 32px rgba(251, 191, 36, 0.42); }
+  .open-btn:active { transform: scale(0.96); }
+
+  /* Skip Intro Pill */
+  #skip-btn {
+    position: fixed;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%);
+    z-index: 25;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: rgba(40, 10, 26, 0.62);
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    color: #fde68a;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.2s ease;
+  }
+  #skip-btn.visible { opacity: 1; pointer-events: auto; }
+  #skip-btn:active { transform: translateX(-50%) scale(0.94); }
+
+  /* Stage 3 UI Chrome */
+  #hud {
+    position: fixed; inset: 0; z-index: 20;
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.8s ease;
+  }
+  #hud.visible { opacity: 1; }
+
+  #stage-pill {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    pointer-events: auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(48, 12, 32, 0.62);
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    color: #fde68a;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(10, 2, 8, 0.45);
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.2s ease;
+  }
+  #stage-pill:active { transform: scale(0.94); }
+
+  .top-right-controls {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex; gap: 8px;
+    pointer-events: auto;
+  }
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    background: rgba(48, 12, 32, 0.62);
+    color: #fde68a;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(10, 2, 8, 0.45);
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.2s ease;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+
+  #orbit-hint {
+    position: fixed;
+    top: max(62px, calc(env(safe-area-inset-top) + 48px));
+    left: 50%; transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(34, 8, 22, 0.55);
+    border: 1px solid rgba(255, 194, 212, 0.26);
+    color: rgba(255, 245, 247, 0.9);
+    font-size: 11px; letter-spacing: 0.3px;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity 1s ease;
+  }
+  #orbit-hint.show { opacity: 1; }
+
+  .bottom-dock {
+    position: fixed;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px;
+    pointer-events: auto;
+  }
+  .dock-btn {
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 230, 138, 0.5);
+    background: linear-gradient(145deg, rgba(84, 18, 52, 0.78), rgba(38, 9, 26, 0.88));
+    color: #fff5f7;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.3px;
+    white-space: nowrap;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 26px rgba(10, 2, 8, 0.5), 0 0 18px rgba(244, 63, 94, 0.2);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+  }
+  .dock-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(10, 2, 8, 0.6), 0 0 24px rgba(251, 191, 36, 0.32); }
+  .dock-btn:active { transform: scale(0.95); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(18, 4, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    width: min(92vw, 370px);
+    padding: 28px 24px 24px;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(66, 15, 42, 0.92), rgba(24, 6, 18, 0.96));
+    border: 1px solid rgba(253, 230, 138, 0.52);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(244, 63, 94, 0.22);
+    text-align: center;
+    transform: translateY(14px) scale(0.96);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+  .modal-icon-img {
+    width: 72px; height: 72px; margin: 0 auto 12px;
+    display: block; filter: drop-shadow(0 0 14px rgba(253, 230, 138, 0.45));
+  }
+  .modal-title {
+    font-size: 24px; font-weight: 700; color: #fde68a;
+    margin-bottom: 10px; letter-spacing: 0.4px;
+  }
+  .modal-msg {
+    font-size: 14.5px; line-height: 1.65;
+    color: rgba(255, 245, 247, 0.92);
+    margin-bottom: 20px;
+  }
+  .wish-input {
+    width: 100%; padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(253, 230, 138, 0.42);
+    background: rgba(18, 4, 14, 0.7);
+    color: #fff5f7; font-size: 14px;
+    outline: none; margin-bottom: 16px;
+    text-align: center;
+  }
+  .wish-input::placeholder { color: rgba(255, 194, 212, 0.55); }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .modal-btn {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 230, 138, 0.65);
+    background: linear-gradient(135deg, #e11d48, #f43f5e 60%, #fbbf24);
+    color: #fff5f7; font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .modal-btn.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 194, 212, 0.35);
+    color: #ffc2d4;
+  }
+  .modal-btn:active { transform: scale(0.94); }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- Stage 1: Entry Splash Screen -->
+<div id="splash">
+  <div class="splash-card">
+    <svg class="corner-spark cs-tl" viewBox="0 0 24 24"><path fill="#fde68a" d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z"/></svg>
+    <svg class="corner-spark cs-tr" viewBox="0 0 24 24"><path fill="#ffc2d4" d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z"/></svg>
+    <svg class="corner-spark cs-bl" viewBox="0 0 24 24"><path fill="#ffc2d4" d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z"/></svg>
+    <svg class="corner-spark cs-br" viewBox="0 0 24 24"><path fill="#fde68a" d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z"/></svg>
+
+    <svg class="splash-heart" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="shGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff8fab"/>
+          <stop offset="45%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </linearGradient>
+        <linearGradient id="goldArrow" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#d97706"/>
+          <stop offset="50%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#fffbeb"/>
+        </linearGradient>
+      </defs>
+      <!-- Back arrow shaft -->
+      <line x1="16" y1="98" x2="48" y2="68" stroke="url(#goldArrow)" stroke-width="4.2" stroke-linecap="round"/>
+      <polygon points="18,96 8,92 14,102 22,106" fill="#ffc2d4" stroke="#fde68a" stroke-width="0.9"/>
+      <polygon points="24,90 14,86 20,96 28,100" fill="#fff5f7" stroke="#fde68a" stroke-width="0.9"/>
+      <!-- Heart body -->
+      <path d="M60 98 C24 72 16 48 28 31 C38 17 53 24 60 36 C67 24 82 17 92 31 C104 48 96 72 60 98 Z"
+            fill="url(#shGrad)" stroke="#fde68a" stroke-width="1.6"/>
+      <path d="M36 37 C31 44 33 54 40 60" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Front arrow shaft & ruby arrowhead -->
+      <line x1="72" y1="48" x2="102" y2="20" stroke="url(#goldArrow)" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M106 16 L90 18 L99 22 L102 32 Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="1"/>
+    </svg>
+
+    <div class="splash-title serif">A Lovely Wish</div>
+    <div class="splash-year serif">2027</div>
+    <div class="splash-sub">For Someone Special</div>
+    <button id="open-btn" class="open-btn" type="button">Open With Love &#x1F498;</button>
+  </div>
+</div>
+
+<!-- Stage 2 Skip Pill -->
+<button id="skip-btn" type="button">Skip &rarr;</button>
+
+<!-- Stage 3 Interactive HUD -->
+<div id="hud">
+  <button id="stage-pill" type="button">Pierced Heart &bull; 1/4</button>
+  <div class="top-right-controls">
+    <button id="replay-btn" class="icon-btn" type="button" title="Replay Intro" aria-label="Replay Intro">&#x21BB;</button>
+    <button id="mute-btn" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">&#x1F50A;</button>
+  </div>
+  <div id="orbit-hint">Drag in a circle to orbit 360&deg; &bull; Pinch to zoom &bull; Tap charms</div>
+  <div class="bottom-dock">
+    <button id="lantern-btn" class="dock-btn" type="button">Send Lantern &#x1F3EE;</button>
+    <button id="fireworks-btn" class="dock-btn" type="button">Fireworks &#x1F386;</button>
+  </div>
+</div>
+
+<!-- Charm Wish Modal -->
+<div id="charm-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <img id="charm-modal-img" class="modal-icon-img" alt="Charm" />
+    <h2 id="charm-modal-title" class="modal-title serif">A Note for 2027</h2>
+    <p id="charm-modal-msg" class="modal-msg"></p>
+    <button id="charm-back-btn" class="modal-btn" type="button">BACK &rarr;</button>
+  </div>
+</div>
+
+<!-- Lantern Wish Modal -->
+<div id="lantern-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="font-size:44px;margin-bottom:8px;">&#x1F3EE;</div>
+    <h2 class="modal-title serif">Send a Wish Lantern</h2>
+    <p class="modal-msg" style="margin-bottom:14px;">Write a sweet wish for 2027 and watch it float upward through the twilight sky.</p>
+    <input id="wish-input" class="wish-input" type="text" maxlength="28" placeholder="Always happy together..." />
+    <div class="modal-actions">
+      <button id="lantern-cancel" class="modal-btn secondary" type="button">Cancel</button>
+      <button id="lantern-launch" class="modal-btn" type="button">Release &#x2728;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const splashEl = document.getElementById('splash');
+  const openBtn = document.getElementById('open-btn');
+  const skipBtn = document.getElementById('skip-btn');
+  const hudEl = document.getElementById('hud');
+  const stagePill = document.getElementById('stage-pill');
+  const replayBtn = document.getElementById('replay-btn');
+  const muteBtn = document.getElementById('mute-btn');
+  const orbitHint = document.getElementById('orbit-hint');
+  const lanternBtn = document.getElementById('lantern-btn');
+  const fireworksBtn = document.getElementById('fireworks-btn');
+
+  const charmModal = document.getElementById('charm-modal');
+  const charmModalImg = document.getElementById('charm-modal-img');
+  const charmModalTitle = document.getElementById('charm-modal-title');
+  const charmModalMsg = document.getElementById('charm-modal-msg');
+  const charmBackBtn = document.getElementById('charm-back-btn');
+
+  const lanternModal = document.getElementById('lantern-modal');
+  const wishInput = document.getElementById('wish-input');
+  const lanternCancel = document.getElementById('lantern-cancel');
+  const lanternLaunch = document.getElementById('lantern-launch');
+
+  let W = 390, H = 844, DPR = 1;
+  let lastTime = 0, elapsed = 0;
+  let appStage = 1; // 1 = splash, 2 = cherub intro, 3 = 3D orbit scene
+  let introTime = 0;
+  const INTRO_DURATION = 7.8;
+
+  // Audio state
+  let audioCtx = null;
+  let isMuted = false;
+  let soundFlags = { twang: false, impact: false, hb1: false, hb2: false, hb3: false, pop: false };
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+  }
+
+  function playTone(freq, type, duration, vol, delay, slideTo) {
+    if (isMuted || !audioCtx) return;
+    const t = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol || 0.08, t + Math.min(0.025, duration * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.04);
+  }
+
+  function playHarpTwang() {
+    playTone(220, 'triangle', 0.45, 0.11, 0, 145);
+    playTone(587.33, 'sine', 0.65, 0.06, 0.02);
+    playTone(880, 'sine', 0.75, 0.05, 0.06);
+    playTone(1174.66, 'sine', 0.85, 0.04, 0.11);
+  }
+
+  function playImpactChime() {
+    playTone(110, 'sine', 0.28, 0.14, 0, 48);
+    playTone(784, 'sine', 0.9, 0.07, 0.01);
+    playTone(1174.66, 'sine', 1.1, 0.05, 0.05);
+    playTone(1567.98, 'sine', 1.2, 0.04, 0.09);
+  }
+
+  function playHeartbeat(intensity) {
+    const v = 0.11 + intensity * 0.05;
+    playTone(78, 'sine', 0.14, v, 0, 42);
+    playTone(62, 'sine', 0.18, v * 0.78, 0.16, 36);
+  }
+
+  function playPopAndGlissando() {
+    playTone(320, 'triangle', 0.12, 0.16, 0, 68);
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 2093];
+    for (let i = 0; i < notes.length; i++) {
+      playTone(notes[i], 'sine', 1.1, 0.045, 0.05 + i * 0.045);
+    }
+  }
+
+  function playSoftChime() {
+    playTone(659.25, 'sine', 0.8, 0.04, 0);
+    playTone(987.77, 'sine', 0.9, 0.035, 0.07);
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Pre-rendered offscreen glow sprites
+  function makeGlowSprite(size, inner, mid, outer) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    const r = size / 2;
+    const grad = g.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.42, mid);
+    grad.addColorStop(1, outer);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const goldBokeh = makeGlowSprite(128, 'rgba(253,230,138,0.65)', 'rgba(251,191,36,0.22)', 'rgba(251,191,36,0)');
+  const roseBokeh = makeGlowSprite(128, 'rgba(255,194,212,0.58)', 'rgba(244,63,94,0.18)', 'rgba(244,63,94,0)');
+  const warmCloud = makeGlowSprite(256, 'rgba(255,214,224,0.26)', 'rgba(255,176,166,0.11)', 'rgba(255,176,166,0)');
+  const whiteSpark = makeGlowSprite(64, 'rgba(255,250,240,1)', 'rgba(253,230,138,0.45)', 'rgba(253,230,138,0)');
+
+  // Pre-rendered custom charm sprites (160x160)
+  function createCharmSprite(drawFn) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 160;
+    const g = c.getContext('2d');
+    g.save();
+    g.translate(80, 80);
+    // Soft ambient halo
+    const halo = g.createRadialGradient(0, 0, 10, 0, 0, 74);
+    halo.addColorStop(0, 'rgba(253,230,138,0.34)');
+    halo.addColorStop(0.55, 'rgba(244,63,94,0.16)');
+    halo.addColorStop(1, 'rgba(244,63,94,0)');
+    g.fillStyle = halo;
+    g.beginPath(); g.arc(0, 0, 74, 0, Math.PI * 2); g.fill();
+    drawFn(g);
+    g.restore();
+    return c;
+  }
+
+  function drawTinyHeart(g, x, y, s, fill, stroke) {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.beginPath();
+    g.moveTo(0, 10);
+    g.bezierCurveTo(-14, 0, -16, -12, -8, -14);
+    g.bezierCurveTo(-3, -15, 0, -10, 0, -6);
+    g.bezierCurveTo(0, -10, 3, -15, 8, -14);
+    g.bezierCurveTo(16, -12, 14, 0, 0, 10);
+    g.closePath();
+    g.fillStyle = fill;
+    g.fill();
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.6; g.stroke(); }
+    g.restore();
+  }
+
+  const charmSprites = [
+    // 1. Love Letter Envelope
+    createCharmSprite(function (g) {
+      g.rotate(-0.08);
+      g.fillStyle = '#fff5f0';
+      g.strokeStyle = '#fbbf24';
+      g.lineWidth = 2.6;
+      g.beginPath(); g.roundRect(-42, -27, 84, 54, 7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-40, -25); g.lineTo(0, 6); g.lineTo(40, -25);
+      g.strokeStyle = '#e8c49a'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.moveTo(-40, 25); g.lineTo(-10, -2); g.moveTo(40, 25); g.lineTo(10, -2); g.stroke();
+      drawTinyHeart(g, 0, 6, 1.05, '#e11d48', '#fde68a');
+    }),
+    // 2. Blooming Red Rose
+    createCharmSprite(function (g) {
+      // Gold stem & leaves
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, 12); g.quadraticCurveTo(-4, 34, -2, 52); g.stroke();
+      g.fillStyle = '#fde68a';
+      g.beginPath(); g.ellipse(-18, 32, 16, 7, -0.5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(17, 26, 15, 6.5, 0.45, 0, Math.PI * 2); g.fill();
+      // Velvet petals
+      const cols = ['#881337', '#be123c', '#e11d48', '#f43f5e', '#ff8fab'];
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 - 0.3;
+        g.save();
+        g.translate(Math.cos(ang) * 14, -10 + Math.sin(ang) * 11);
+        g.rotate(ang);
+        g.fillStyle = cols[i % 3];
+        g.beginPath(); g.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+      g.fillStyle = '#e11d48';
+      g.beginPath(); g.arc(0, -10, 16, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ffc2d4'; g.lineWidth = 2.2;
+      g.beginPath(); g.arc(0, -10, 10, 0.2, Math.PI * 1.65); g.stroke();
+      g.beginPath(); g.arc(1, -11, 5, 1.2, Math.PI * 2.5); g.stroke();
+    }),
+    // 3. Cupid's Golden Bow
+    createCharmSprite(function (g) {
+      g.rotate(-0.35);
+      // Bowstring
+      g.strokeStyle = '#fff5f7'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-18, -42); g.lineTo(-18, 42); g.stroke();
+      // Bow limb
+      const bGrad = g.createLinearGradient(-20, -45, 24, 45);
+      bGrad.addColorStop(0, '#fde68a'); bGrad.addColorStop(0.5, '#fbbf24'); bGrad.addColorStop(1, '#b45309');
+      g.strokeStyle = bGrad; g.lineWidth = 6.5; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-18, -42);
+      g.bezierCurveTo(22, -32, 26, 0, 2, 0);
+      g.bezierCurveTo(26, 0, 22, 32, -18, 42);
+      g.stroke();
+      // Heart arrow
+      g.strokeStyle = '#fde68a'; g.lineWidth = 3.5;
+      g.beginPath(); g.moveTo(-36, 0); g.lineTo(36, 0); g.stroke();
+      g.fillStyle = '#f43f5e';
+      g.beginPath(); g.moveTo(46, 0); g.lineTo(30, -9); g.lineTo(34, 0); g.lineTo(30, 9); g.closePath(); g.fill();
+      g.fillStyle = '#ffc2d4';
+      g.beginPath(); g.moveTo(-34, 0); g.lineTo(-46, -8); g.lineTo(-42, 0); g.lineTo(-46, 8); g.closePath(); g.fill();
+    }),
+    // 4. Golden Heart Locket
+    createCharmSprite(function (g) {
+      g.strokeStyle = '#fde68a'; g.lineWidth = 3;
+      g.beginPath(); g.arc(0, -34, 12, Math.PI, 0); g.stroke();
+      const lGrad = g.createLinearGradient(-32, -28, 32, 36);
+      lGrad.addColorStop(0, '#fffbeb'); lGrad.addColorStop(0.4, '#fbbf24'); lGrad.addColorStop(1, '#b45309');
+      drawTinyHeart(g, 0, 6, 2.9, lGrad, '#fff5f7');
+      drawTinyHeart(g, 0, 6, 1.35, '#e11d48', '#fde68a');
+    }),
+    // 5. Champagne 2027 Plaque
+    createCharmSprite(function (g) {
+      const pGrad = g.createLinearGradient(-44, -26, 44, 26);
+      pGrad.addColorStop(0, '#4c0d2e'); pGrad.addColorStop(1, '#240617');
+      g.fillStyle = pGrad;
+      g.strokeStyle = '#fde68a'; g.lineWidth = 3.2;
+      g.beginPath(); g.roundRect(-48, -26, 96, 52, 16); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(255, 194, 212, 0.55)'; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(-42, -20, 84, 40, 12); g.stroke();
+      g.fillStyle = '#fde68a';
+      g.font = 'bold 28px Georgia, serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('2027', 0, 2);
+    }),
+    // 6. Silk Rose-Gold Ribbon Bow
+    createCharmSprite(function (g) {
+      const rGrad = g.createLinearGradient(-44, -30, 44, 34);
+      rGrad.addColorStop(0, '#ffc2d4'); rGrad.addColorStop(0.5, '#fbbf24'); rGrad.addColorStop(1, '#f43f5e');
+      g.fillStyle = rGrad; g.strokeStyle = '#fff5f7'; g.lineWidth = 1.8;
+      // Tails
+      g.beginPath(); g.moveTo(-6, 6); g.quadraticCurveTo(-22, 34, -34, 44); g.lineTo(-18, 42); g.lineTo(-2, 14); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(6, 6); g.quadraticCurveTo(22, 34, 34, 44); g.lineTo(18, 42); g.lineTo(2, 14); g.closePath(); g.fill(); g.stroke();
+      // Loops
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-48, -38, -56, 22, -6, 6); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(48, -38, 56, 22, 6, 6); g.closePath(); g.fill(); g.stroke();
+      // Knot
+      g.fillStyle = '#fde68a';
+      g.beginPath(); g.roundRect(-11, -11, 22, 22, 8); g.fill(); g.stroke();
+    })
+  ];
+
+  const charmData = [
+    {
+      title: 'A Note for 2027',
+      msg: 'May every sunrise of 2027 bring gentle joy, quiet peace, and sweet reasons to smile. You deserve a year filled with warmth and wonder.',
+      orbitR: 250, yOff: -48, angle: 0.4, speed: 0.24, sprite: charmSprites[0]
+    },
+    {
+      title: 'Endless Bloom',
+      msg: 'Like a rose opening to golden morning light, may your dreams, confidence, and happiness bloom brighter with every single month of 2027.',
+      orbitR: 265, yOff: 32, angle: 1.45, speed: 0.21, sprite: charmSprites[1]
+    },
+    {
+      title: 'Guided by Love',
+      msg: 'May kindness guide every step, may love surround every corner of your life, and may every arrow you aim land right on your brightest wish.',
+      orbitR: 245, yOff: -12, angle: 2.5, speed: 0.25, sprite: charmSprites[2]
+    },
+    {
+      title: 'Treasured Moments',
+      msg: 'Here is to late-night laughter, unforgettable memories, warm embraces, and cherished moments that shine long after midnight fades.',
+      orbitR: 270, yOff: 56, angle: 3.55, speed: 0.22, sprite: charmSprites[3]
+    },
+    {
+      title: 'Our New Chapter',
+      msg: 'A brand new year opens like a gilded page. Wishing you vibrant health, gentle courage, and countless beautiful milestones in 2027.',
+      orbitR: 255, yOff: -64, angle: 4.6, speed: 0.23, sprite: charmSprites[4]
+    },
+    {
+      title: 'Always Together',
+      msg: 'Through every season and every sky, sending you a ribbon-wrapped wish of harmony, laughter, and heartfelt happiness throughout 2027.',
+      orbitR: 260, yOff: 18, angle: 5.65, speed: 0.24, sprite: charmSprites[5]
+    }
+  ];
+
+  // Background ambient petals & bokeh for Stage 1 & 2
+  const bgPetals = [];
+  for (let i = 0; i < 38; i++) {
+    bgPetals.push({
+      x: Math.random(), y: Math.random(),
+      s: 0.55 + Math.random() * 0.9,
+      vx: 0.015 + Math.random() * 0.03,
+      vy: 0.03 + Math.random() * 0.055,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 1.4,
+      c: ['#ff8fab', '#ffc2d4', '#f43f5e', '#fde68a'][i % 4]
+    });
+  }
+
+  const bgBokeh = [];
+  for (let i = 0; i < 20; i++) {
+    bgBokeh.push({
+      x: Math.random(), y: Math.random(),
+      r: 36 + Math.random() * 78,
+      p: Math.random() * Math.PI * 2,
+      sp: 0.4 + Math.random() * 0.8,
+      gold: i % 2 === 0
+    });
+  }
+
+  // Intro burst confetti pool (120 items)
+  const burstItems = [];
+  const MAX_BURST = 120;
+  for (let i = 0; i < MAX_BURST; i++) {
+    burstItems.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, s: 1, life: 0, maxLife: 2, type: 0, col: '#ff8fab' });
+  }
+  function triggerPopBurst(cx, cy) {
+    const cols = ['#ff8fab', '#ffc2d4', '#f43f5e', '#e11d48', '#fde68a', '#fbbf24', '#fff5f7'];
+    for (let i = 0; i < MAX_BURST; i++) {
+      const b = burstItems[i];
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 110 + Math.random() * 420;
+      b.active = true;
+      b.x = cx; b.y = cy;
+      b.vx = Math.cos(ang) * spd;
+      b.vy = Math.sin(ang) * spd - 60;
+      b.rot = Math.random() * Math.PI * 2;
+      b.vr = (Math.random() - 0.5) * 8;
+      b.s = 0.65 + Math.random() * 1.1;
+      b.life = 0;
+      b.maxLife = 1.4 + Math.random() * 1.1;
+      b.type = i % 3; // 0 = petal, 1 = heart, 2 = gold ribbon
+      b.col = cols[i % cols.length];
+    }
+  }
+
+  // Cherub floating feathers puff
+  const looseFeathers = [];
+  for (let i = 0; i < 18; i++) {
+    looseFeathers.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, life: 0, maxLife: 1.5, s: 1 });
+  }
+  function spawnFeatherPuff(x, y, count) {
+    let n = 0;
+    for (let i = 0; i < looseFeathers.length && n < count; i++) {
+      const f = looseFeathers[i];
+      if (!f.active) {
+        f.active = true;
+        f.x = x + (Math.random() - 0.5) * 26;
+        f.y = y + (Math.random() - 0.5) * 26;
+        f.vx = (Math.random() - 0.35) * 90;
+        f.vy = (Math.random() - 0.5) * 75;
+        f.rot = Math.random() * Math.PI * 2;
+        f.vr = (Math.random() - 0.5) * 3;
+        f.life = 0;
+        f.maxLife = 1.1 + Math.random() * 0.9;
+        f.s = 0.7 + Math.random() * 0.65;
+        n++;
+      }
+    }
+  }
+
+  // Stage 3 — 3D Morphing Particle System (2,200 typed Float32Array particles)
+  const P_COUNT = 2200;
+  const pX = new Float32Array(P_COUNT);
+  const pY = new Float32Array(P_COUNT);
+  const pZ = new Float32Array(P_COUNT);
+  const sX = new Float32Array(P_COUNT);
+  const sY = new Float32Array(P_COUNT);
+  const sZ = new Float32Array(P_COUNT);
+  const pDelay = new Float32Array(P_COUNT);
+  const pPhase = new Float32Array(P_COUNT);
+  const pSize = new Float32Array(P_COUNT);
+  const pIsGlint = new Uint8Array(P_COUNT);
+
+  const formNames = [
+    'Pierced Heart \u2022 1/4',
+    '2027 \u2022 2/4',
+    'Happy New Year \u2022 3/4',
+    'Love & Happiness \u2022 4/4'
+  ];
+
+  // 4 Color palettes (RGB packed arrays for fast per-particle tinting)
+  const formColors = [
+    ['#f43f5e', '#ff8fab', '#ffc2d4', '#fde68a', '#fbbf24'],
+    ['#fde68a', '#fbbf24', '#fff5f7', '#f59e0b', '#ffc2d4'],
+    ['#ffc2d4', '#fff5f7', '#fde68a', '#ff8fab', '#fbbf24'],
+    ['#ff8fab', '#fde68a', '#fff5f7', '#f43f5e', '#ffc2d4']
+  ];
+
+  const targets = [
+    new Float32Array(P_COUNT * 3),
+    new Float32Array(P_COUNT * 3),
+    new Float32Array(P_COUNT * 3),
+    new Float32Array(P_COUNT * 3)
+  ];
+
+  // Formation 0: Volumetric 3D Pierced Heart + Diagonal Golden Arrow
+  (function buildPiercedHeart3D() {
+    const arr = targets[0];
+    const arrowCount = 260;
+    const heartCount = P_COUNT - arrowCount;
+    for (let i = 0; i < heartCount; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const fill = i < heartCount * 0.62 ? (0.86 + Math.random() * 0.16) : Math.sqrt(Math.random());
+      const hx = 16 * Math.pow(Math.sin(t), 3) * fill;
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * fill;
+      const maxThickness = (1 - fill * fill * 0.72) * 38;
+      const hz = (Math.random() - 0.5) * 2 * Math.max(8, maxThickness);
+      arr[i * 3] = hx * 7.2;
+      arr[i * 3 + 1] = hy * 7.2;
+      arr[i * 3 + 2] = hz;
+    }
+    // Diagonal 3D golden arrow piercing straight through the heart
+    const ang = -0.62;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let i = 0; i < arrowCount; i++) {
+      const idx = (heartCount + i) * 3;
+      const u = i / arrowCount;
+      if (u < 0.72) {
+        // Shaft
+        const pos = -175 + (u / 0.72) * 350;
+        const rad = Math.random() * 3.5;
+        const th = Math.random() * Math.PI * 2;
+        arr[idx] = pos * ca - Math.cos(th) * rad * sa;
+        arr[idx + 1] = pos * sa + Math.cos(th) * rad * ca;
+        arr[idx + 2] = Math.sin(th) * rad;
+      } else if (u < 0.87) {
+        // Arrowhead at front right-up
+        const v = (u - 0.72) / 0.15;
+        const pos = 175 - v * 36;
+        const spread = v * 22;
+        const side = (Math.random() - 0.5) * 2 * spread;
+        arr[idx] = pos * ca - side * sa;
+        arr[idx + 1] = pos * sa + side * ca;
+        arr[idx + 2] = (Math.random() - 0.5) * 8;
+      } else {
+        // Fletching feathers at back left-down
+        const v = (u - 0.87) / 0.13;
+        const pos = -175 + v * 38;
+        const spread = (1 - Math.abs(v - 0.5) * 2) * 20;
+        const side = (i % 2 === 0 ? 1 : -1) * (2 + Math.random() * spread);
+        arr[idx] = pos * ca - side * sa;
+        arr[idx + 1] = pos * sa + side * ca;
+        arr[idx + 2] = (Math.random() - 0.5) * 6;
+      }
+    }
+  })();
+
+  // Helper to sample text into 3D extruded coordinates
+  function buildText3D(lines, fontStr, scaleX, depth, targetArr) {
+    const oc = document.createElement('canvas');
+    oc.width = 520; oc.height = 220;
+    const g = oc.getContext('2d');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, oc.width, oc.height);
+    g.fillStyle = '#fff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = fontStr;
+    if (lines.length === 1) {
+      g.fillText(lines[0], oc.width / 2, oc.height / 2);
+    } else {
+      g.fillText(lines[0], oc.width / 2, oc.height / 2 - 40);
+      g.fillText(lines[1], oc.width / 2, oc.height / 2 + 40);
+    }
+    const img = g.getImageData(0, 0, oc.width, oc.height).data;
+    const pts = [];
+    for (let y = 0; y < oc.height; y += 3) {
+      for (let x = 0; x < oc.width; x += 3) {
+        if (img[(y * oc.width + x) * 4] > 128) {
+          pts.push([x - oc.width / 2, y - oc.height / 2]);
+        }
+      }
+    }
+    const layers = [-depth, 0, depth];
+    for (let i = 0; i < P_COUNT; i++) {
+      const pt = pts[Math.floor(Math.random() * pts.length)] || [0, 0];
+      targetArr[i * 3] = pt[0] * scaleX + (Math.random() - 0.5) * 2;
+      targetArr[i * 3 + 1] = pt[1] * scaleX + (Math.random() - 0.5) * 2;
+      targetArr[i * 3 + 2] = layers[i % 3] + (Math.random() - 0.5) * 5;
+    }
+  }
+
+  buildText3D(['2027'], 'bold 148px Georgia, serif', 0.86, 20, targets[1]);
+  buildText3D(['HAPPY', 'NEW YEAR'], 'bold 70px Georgia, serif', 0.84, 14, targets[2]);
+  buildText3D(['LOVE &', 'HAPPINESS'], 'bold 68px Georgia, serif', 0.84, 14, targets[3]);
+
+  // Initialize particle positions to formation 0
+  for (let i = 0; i < P_COUNT; i++) {
+    pX[i] = sX[i] = targets[0][i * 3];
+    pY[i] = sY[i] = targets[0][i * 3 + 1];
+    pZ[i] = sZ[i] = targets[0][i * 3 + 2];
+    pDelay[i] = Math.random() * 0.32;
+    pPhase[i] = Math.random() * Math.PI * 2;
+    pSize[i] = 1.6 + Math.random() * 1.9;
+    pIsGlint[i] = (i % 46 === 0) ? 1 : 0;
+  }
+
+  // Morph loop state
+  let currentForm = 0;
+  let nextForm = 0;
+  let isMorphing = false;
+  let formTimer = 0;
+  let morphTimer = 0;
+  const HOLD_DURATION = 4.0;
+  const MORPH_DURATION = 2.0;
+
+  function triggerMorph() {
+    if (isMorphing) return;
+    nextForm = (currentForm + 1) % 4;
+    isMorphing = true;
+    morphTimer = 0;
+    for (let i = 0; i < P_COUNT; i++) {
+      sX[i] = pX[i];
+      sY[i] = pY[i];
+      sZ[i] = pZ[i];
+      pDelay[i] = Math.random() * 0.32;
+    }
+    stagePill.textContent = formNames[nextForm];
+    playSoftChime();
+  }
+
+  // 3D Spherical Orbit Atmosphere (240 items: petals, fairy lights, golden bokeh)
+  const atmoItems = [];
+  for (let i = 0; i < 240; i++) {
+    const u = Math.random();
+    const v = Math.random();
+    const theta = u * Math.PI * 2;
+    const phi = Math.acos(2 * v - 1);
+    const rad = 190 + Math.random() * 290;
+    atmoItems.push({
+      x: rad * Math.sin(phi) * Math.cos(theta),
+      y: rad * Math.cos(phi) * 0.85,
+      z: rad * Math.sin(phi) * Math.sin(theta),
+      type: i < 110 ? 0 : (i < 200 ? 1 : 2), // 0 spark, 1 petal, 2 bokeh
+      phase: Math.random() * Math.PI * 2,
+      col: ['#fde68a', '#ffc2d4', '#fff5f7', '#ff8fab'][i % 4],
+      rot: Math.random() * Math.PI * 2
+    });
+  }
+
+  // Floating Paper Wish Lanterns
+  const lanterns = [
+    { x: -135, y: 80, z: -120, vy: 22, label: 'Forever Loved', phase: 0.4, speed: 0.14 },
+    { x: 145, y: -40, z: 95, vy: 19, label: 'Bright 2027', phase: 2.1, speed: 0.11 }
+  ];
+
+  // Pooled Fireworks (480 sparks, zero GC)
+  const MAX_SPARKS = 480;
+  const fw = [];
+  for (let i = 0; i < MAX_SPARKS; i++) {
+    fw.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1.5, col: '#fde68a', s: 2.2 });
+  }
+  let fwCursor = 0;
+
+  function spawnFireworkBurst(cx, cy, isHeart) {
+    const palette = isHeart ? ['#ff8fab', '#f43f5e', '#ffc2d4', '#fde68a'] : ['#fde68a', '#fbbf24', '#fff5f7', '#ff8fab'];
+    const count = isHeart ? 56 : 52;
+    for (let i = 0; i < count; i++) {
+      const sp = fw[fwCursor];
+      fwCursor = (fwCursor + 1) % MAX_SPARKS;
+      sp.active = true;
+      sp.x = cx; sp.y = cy;
+      sp.life = 0;
+      sp.maxLife = 1.15 + Math.random() * 0.7;
+      sp.col = palette[i % palette.length];
+      sp.s = 2 + Math.random() * 2.2;
+      if (isHeart) {
+        const t = (i / count) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const mul = 7.2 + Math.random() * 2.0;
+        sp.vx = hx * mul;
+        sp.vy = hy * mul;
+      } else {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 145;
+        sp.vx = Math.cos(ang) * spd;
+        sp.vy = Math.sin(ang) * spd;
+      }
+    }
+  }
+
+  function launchSalvo() {
+    const baseY = H * 0.28;
+    spawnFireworkBurst(W * 0.3, baseY, true);
+    setTimeout(function () { spawnFireworkBurst(W * 0.7, baseY * 0.92, false); }, 240);
+    setTimeout(function () { spawnFireworkBurst(W * 0.5, baseY * 0.78, true); }, 520);
+    playSoftChime();
+  }
+
+  // 3D Spherical Orbit Camera State
+  let rotY = 0, rotX = 0.08, targetRotY = 0, targetRotX = 0.08;
+  let velY = 0, velX = 0;
+  let zoom = 1.0, targetZoom = 1.0;
+  let isDragging = false, lastPX = 0, lastPY = 0, dragDist = 0;
+  let lastInteractTime = -10;
+  let lastTapTime = 0;
+  let activeTouches = new Map();
+  let lastPinchDist = 0;
+  const projectedCharms = [];
+
+  function project3D(x, y, z) {
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    const fov = Math.min(W, H) * 0.92 * zoom;
+    const camDist = 640;
+    const depth = camDist + z2;
+    if (depth < 80) return null;
+    const scale = fov / depth;
+    return { x: W * 0.5 + x1 * scale, y: H * 0.48 + y2 * scale, z: z2, s: scale };
+  }
+
+  // Pointer & touch gestures
+  canvas.addEventListener('pointerdown', function (e) {
+    if (appStage !== 3) return;
+    canvas.setPointerCapture(e.pointerId);
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 1) {
+      isDragging = true;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+      dragDist = 0;
+      velY = 0; velX = 0;
+      lastInteractTime = elapsed;
+    } else if (activeTouches.size === 2) {
+      isDragging = false;
+      const pts = Array.from(activeTouches.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (appStage !== 3 || !activeTouches.has(e.pointerId)) return;
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 2) {
+      const pts = Array.from(activeTouches.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) {
+        targetZoom = Math.max(0.55, Math.min(2.2, targetZoom + (d - lastPinchDist) * 0.004));
+      }
+      lastPinchDist = d;
+      lastInteractTime = elapsed;
+      return;
+    }
+    if (isDragging) {
+      const dx = e.clientX - lastPX;
+      const dy = e.clientY - lastPY;
+      lastPX = e.clientX; lastPY = e.clientY;
+      dragDist += Math.hypot(dx, dy);
+      const dyaw = dx * 0.0068;
+      const dpitch = dy * 0.0055;
+      targetRotY += dyaw;
+      targetRotX = Math.max(-0.62, Math.min(0.72, targetRotX + dpitch));
+      velY = dyaw;
+      velX = dpitch;
+      lastInteractTime = elapsed;
+    }
+  });
+
+  function onPointerEnd(e) {
+    if (!activeTouches.has(e.pointerId)) return;
+    activeTouches.delete(e.pointerId);
+    if (activeTouches.size < 2) lastPinchDist = 0;
+    if (appStage !== 3) return;
+    if (isDragging && dragDist < 10) {
+      const now = performance.now();
+      if (now - lastTapTime < 280) {
+        targetRotY = Math.round(targetRotY / (Math.PI * 2)) * (Math.PI * 2);
+        targetRotX = 0.08;
+        targetZoom = 1.0;
+        velY = 0; velX = 0;
+      } else {
+        handleTap(e.clientX, e.clientY);
+      }
+      lastTapTime = now;
+    }
+    isDragging = false;
+  }
+  canvas.addEventListener('pointerup', onPointerEnd);
+  canvas.addEventListener('pointercancel', onPointerEnd);
+
+  canvas.addEventListener('wheel', function (e) {
+    if (appStage !== 3) return;
+    e.preventDefault();
+    targetZoom = Math.max(0.55, Math.min(2.2, targetZoom - e.deltaY * 0.001));
+    lastInteractTime = elapsed;
+  }, { passive: false });
+
+  function handleTap(tx, ty) {
+    // Check orbiting charms (front-most first)
+    for (let i = projectedCharms.length - 1; i >= 0; i--) {
+      const c = projectedCharms[i];
+      if (Math.hypot(tx - c.x, ty - c.y) <= c.hitR) {
+        openCharmModal(c.item, i);
+        return;
+      }
+    }
+    // Check center morphing formation
+    if (Math.hypot(tx - W * 0.5, ty - H * 0.48) < Math.min(W, H) * 0.22) {
+      triggerMorph();
+    }
+  }
+
+  function openCharmModal(item, idx) {
+    charmModalImg.src = charmSprites[idx].toDataURL();
+    charmModalTitle.textContent = item.title;
+    charmModalMsg.textContent = item.msg;
+    charmModal.classList.add('open');
+    playSoftChime();
+  }
+
+  // UI Button Bindings
+  openBtn.addEventListener('click', function () {
+    initAudio();
+    playSoftChime();
+    splashEl.classList.add('hidden');
+    startIntro();
+  });
+
+  function startIntro() {
+    appStage = 2;
+    introTime = 0;
+    soundFlags = { twang: false, impact: false, hb1: false, hb2: false, hb3: false, pop: false };
+    for (let i = 0; i < MAX_BURST; i++) burstItems[i].active = false;
+    for (let i = 0; i < looseFeathers.length; i++) looseFeathers[i].active = false;
+    hudEl.classList.remove('visible');
+    skipBtn.classList.add('visible');
+  }
+
+  function enterStage3() {
+    appStage = 3;
+    skipBtn.classList.remove('visible');
+    hudEl.classList.add('visible');
+    orbitHint.classList.add('show');
+    setTimeout(function () { orbitHint.classList.remove('show'); }, 5200);
+    stagePill.textContent = formNames[currentForm];
+    lastInteractTime = elapsed;
+    launchSalvo();
+  }
+
+  skipBtn.addEventListener('click', function () {
+    initAudio();
+    enterStage3();
+  });
+
+  replayBtn.addEventListener('click', function () {
+    initAudio();
+    startIntro();
+  });
+
+  muteBtn.addEventListener('click', function () {
+    isMuted = !isMuted;
+    muteBtn.innerHTML = isMuted ? '&#x1F507;' : '&#x1F50A;';
+    if (!isMuted) { initAudio(); playSoftChime(); }
+  });
+
+  stagePill.addEventListener('click', function () { triggerMorph(); });
+  fireworksBtn.addEventListener('click', function () { initAudio(); launchSalvo(); });
+
+  lanternBtn.addEventListener('click', function () {
+    wishInput.value = '';
+    lanternModal.classList.add('open');
+    setTimeout(function () { wishInput.focus(); }, 120);
+  });
+  lanternCancel.addEventListener('click', function () { lanternModal.classList.remove('open'); });
+  lanternLaunch.addEventListener('click', function () {
+    initAudio();
+    const txt = (wishInput.value || '').trim() || 'Sweet 2027 Wish';
+    lanterns.push({
+      x: (Math.random() - 0.5) * 200,
+      y: 220,
+      z: (Math.random() - 0.5) * 160,
+      vy: 26 + Math.random() * 14,
+      label: txt,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.1 + Math.random() * 0.08
+    });
+    lanternModal.classList.remove('open');
+    playSoftChime();
+  });
+  charmBackBtn.addEventListener('click', function () { charmModal.classList.remove('open'); });
+  charmModal.addEventListener('click', function (e) { if (e.target === charmModal) charmModal.classList.remove('open'); });
+  lanternModal.addEventListener('click', function (e) { if (e.target === lanternModal) lanternModal.classList.remove('open'); });
+
+  // Drawing Helpers
+  function drawBackdrop() {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#1a0714');
+    grad.addColorStop(0.48, '#380d25');
+    grad.addColorStop(1, '#120410');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft pastel clouds
+    ctx.drawImage(warmCloud, W * 0.05 - 160, H * 0.18 - 160, 420, 320);
+    ctx.drawImage(warmCloud, W * 0.72 - 180, H * 0.65 - 160, 460, 340);
+
+    // Warm golden & blush bokeh
+    for (let i = 0; i < bgBokeh.length; i++) {
+      const b = bgBokeh[i];
+      const bx = ((b.x + Math.sin(elapsed * 0.12 * b.sp + b.p) * 0.025 + 1) % 1) * W;
+      const by = ((b.y + Math.cos(elapsed * 0.1 * b.sp + b.p) * 0.02 + 1) % 1) * H;
+      ctx.globalAlpha = 0.35 + Math.sin(elapsed * b.sp + b.p) * 0.15;
+      ctx.drawImage(b.gold ? goldBokeh : roseBokeh, bx - b.r, by - b.r, b.r * 2, b.r * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function updateAndDrawBgPetals(dt) {
+    for (let i = 0; i < bgPetals.length; i++) {
+      const p = bgPetals[i];
+      p.x = (p.x + p.vx * dt + Math.sin(elapsed + i) * 0.00025 + 1) % 1;
+      p.y = (p.y + p.vy * dt + 1) % 1;
+      p.rot += p.vr * dt;
+      ctx.save();
+      ctx.translate(p.x * W, p.y * H);
+      ctx.rotate(p.rot);
+      ctx.scale(p.s, p.s);
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPetalShape(x, y, s, rot, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(s, s);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.bezierCurveTo(8, -5, 9, 5, 0, 8);
+    ctx.bezierCurveTo(-9, 5, -8, -5, 0, -6);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFeather(x, y, s, rot, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(s, s);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#fff5f7';
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.quadraticCurveTo(0, -6, 12, 0);
+    ctx.quadraticCurveTo(0, 5, -12, 0);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(253,230,138,0.75)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAngelWing(side, flapAng, scale) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.rotate(flapAng);
+    const tiers = [
+      { n: 6, len: 92 * scale, w: 18 * scale, start: -0.95, step: 0.24, c1: '#fff5f7', c2: '#ffc2d4' },
+      { n: 5, len: 68 * scale, w: 16 * scale, start: -0.78, step: 0.26, c1: '#fffbeb', c2: '#ff8fab' },
+      { n: 4, len: 46 * scale, w: 13 * scale, start: -0.58, step: 0.28, c1: '#fffbeb', c2: '#fde68a' }
+    ];
+    for (let t = 0; t < tiers.length; t++) {
+      const tr = tiers[t];
+      for (let i = 0; i < tr.n; i++) {
+        ctx.save();
+        ctx.rotate(tr.start + i * tr.step);
+        const fLen = tr.len * (1 - i * 0.08);
+        const fg = ctx.createLinearGradient(0, 0, -fLen, 0);
+        fg.addColorStop(0, tr.c1);
+        fg.addColorStop(1, tr.c2);
+        ctx.fillStyle = fg;
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -tr.w * 0.28);
+        ctx.quadraticCurveTo(-fLen * 0.58, -tr.w * 0.72, -fLen, 0);
+        ctx.quadraticCurveTo(-fLen * 0.58, tr.w * 0.72, 0, tr.w * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawCherub(cx, cy, s, t, pull, arrowReleased) {
+    ctx.save();
+    ctx.translate(cx, cy + Math.sin(t * 2.8) * 9 * s);
+    ctx.scale(s, s);
+
+    // Warm rim aura
+    ctx.drawImage(goldBokeh, -140, -140, 280, 280);
+
+    // Back Wing
+    ctx.save();
+    ctx.translate(-16, -24);
+    drawAngelWing(1, Math.sin(t * 4.4) * 0.16 - 0.18, 0.88);
+    ctx.restore();
+
+    // Tucked bare feet
+    ctx.fillStyle = '#fdd5c8';
+    ctx.beginPath(); ctx.ellipse(-28, 56, 12, 7.5, 0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-12, 62, 11, 7, 0.25, 0, Math.PI * 2); ctx.fill();
+
+    // Flowing ivory silk tunic
+    const tunicGrad = ctx.createLinearGradient(-30, -10, 24, 60);
+    tunicGrad.addColorStop(0, '#fff5f7');
+    tunicGrad.addColorStop(0.65, '#ffe4ec');
+    tunicGrad.addColorStop(1, '#ffc2d4');
+    ctx.fillStyle = tunicGrad;
+    ctx.beginPath();
+    ctx.moveTo(-18, -16);
+    ctx.quadraticCurveTo(18, -18, 22, 14);
+    ctx.quadraticCurveTo(14, 48, -10, 58);
+    ctx.quadraticCurveTo(-36, 48, -32, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fluttering champagne-gold & rose sash
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-18, 12);
+    ctx.quadraticCurveTo(0, 22, 18, 10);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-18, 14);
+    ctx.quadraticCurveTo(-48, 26 + Math.sin(t * 6) * 8, -72, 18 + Math.cos(t * 5) * 10);
+    ctx.stroke();
+
+    // Front Wing
+    ctx.save();
+    ctx.translate(-22, -16);
+    drawAngelWing(1, Math.sin(t * 4.4 + 0.3) * 0.22 + 0.08, 1.0);
+    ctx.restore();
+
+    // Head & Curly Honey-Gold Hair
+    ctx.fillStyle = '#fde2d4';
+    ctx.beginPath(); ctx.arc(6, -34, 24, 0, Math.PI * 2); ctx.fill();
+
+    // Rosy cheek
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.36)';
+    ctx.beginPath(); ctx.ellipse(15, -28, 6.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Warm sparkling eyes & smile focused up-right
+    ctx.fillStyle = '#3b1525';
+    ctx.beginPath(); ctx.ellipse(17, -36, 2.7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(18, -37.2, 1.1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#9f1239'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(16, -26, 4.5, 0.2, Math.PI * 0.72); ctx.stroke();
+
+    // Honey-gold curls
+    const curlGrad = ctx.createRadialGradient(-2, -52, 4, 0, -44, 34);
+    curlGrad.addColorStop(0, '#fde68a'); curlGrad.addColorStop(0.6, '#d97706'); curlGrad.addColorStop(1, '#92400e');
+    ctx.fillStyle = curlGrad;
+    const curls = [[-14, -44, 11], [-4, -56, 12], [10, -56, 11], [22, -48, 8], [-16, -32, 9]];
+    for (let i = 0; i < curls.length; i++) {
+      ctx.beginPath(); ctx.arc(curls[i][0], curls[i][1], curls[i][2], 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Floating Golden Halo
+    ctx.save();
+    ctx.translate(2, -74 + Math.sin(t * 3.5) * 2);
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 3.6;
+    ctx.shadowColor = '#fbbf24';
+    ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.ellipse(0, 0, 22, 6.5, -0.1, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // Bow arm & ornate bow aimed diagonally up-right (-0.54 rad)
+    ctx.save();
+    ctx.translate(14, -4);
+    ctx.rotate(-0.54);
+
+    // Front hand holding bow grip
+    ctx.fillStyle = '#fde2d4';
+    ctx.beginPath(); ctx.arc(46, 0, 7, 0, Math.PI * 2); ctx.fill();
+
+    // Ornate curved champagne-gold bow
+    const bg = ctx.createLinearGradient(20, -54, 52, 54);
+    bg.addColorStop(0, '#fffbeb'); bg.addColorStop(0.5, '#fbbf24'); bg.addColorStop(1, '#b45309');
+    ctx.strokeStyle = bg; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(22, -52);
+    ctx.bezierCurveTo(54, -36, 56, -8, 46, 0);
+    ctx.bezierCurveTo(56, 8, 54, 36, 22, 52);
+    ctx.stroke();
+
+    // Heart finials
+    drawTinyHeart(ctx, 22, -54, 0.42, '#f43f5e', '#fde68a');
+    drawTinyHeart(ctx, 22, 54, 0.42, '#f43f5e', '#fde68a');
+
+    // Bowstring with elastic snap vibration after release
+    const vib = arrowReleased ? Math.sin(t * 62) * Math.max(0, 1 - (t - 2.0) * 3.5) * 14 : 0;
+    const drawX = arrowReleased ? 22 + vib : (22 - pull * 34);
+    ctx.strokeStyle = 'rgba(255, 245, 247, 0.92)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(22, -50);
+    ctx.lineTo(drawX, 0);
+    ctx.lineTo(22, 50);
+    ctx.stroke();
+
+    // Drawing hand + charged arrow
+    if (!arrowReleased) {
+      const wobble = pull > 0.7 ? Math.sin(t * 28) * 1.4 : 0;
+      ctx.fillStyle = '#fde2d4';
+      ctx.beginPath(); ctx.arc(drawX, wobble, 6.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(drawX - 6, wobble); ctx.lineTo(drawX + 76, wobble); ctx.stroke();
+
+      // Fletching feathers
+      ctx.fillStyle = '#ffc2d4';
+      ctx.beginPath(); ctx.moveTo(drawX, wobble); ctx.lineTo(drawX - 16, wobble - 8); ctx.lineTo(drawX - 10, wobble); ctx.lineTo(drawX - 16, wobble + 8); ctx.closePath(); ctx.fill();
+
+      // Ruby heart arrowhead
+      drawTinyHeart(ctx, drawX + 80, wobble, 0.56, '#f43f5e', '#fde68a');
+
+      // Charge glow
+      const gs = 26 + pull * 38;
+      ctx.globalAlpha = 0.4 + pull * 0.55;
+      ctx.drawImage(whiteSpark, drawX + 80 - gs / 2, wobble - gs / 2, gs, gs);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawGlossyHeartBalloon(cx, cy, sx, sy, rot, crackLevel, showArrow, arrowRecoil) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+
+    const ang = -0.58;
+    // Subtle string below heart balloon
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.65)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 74);
+    ctx.bezierCurveTo(-18, 108, 22, 136, -6, 168);
+    ctx.stroke();
+
+    // BACK half of stuck arrow (fletching feathers exiting bottom-left)
+    if (showArrow) {
+      ctx.save();
+      ctx.rotate(ang);
+      const ax = -155 + arrowRecoil;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(-42, 0); ctx.stroke();
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ax, -1.5); ctx.lineTo(-42, -1.5); ctx.stroke();
+      // Fletched tail feathers
+      ctx.fillStyle = '#fff5f7'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ax + 2, 0); ctx.lineTo(ax - 22, -18); ctx.lineTo(ax + 12, -16); ctx.lineTo(ax + 26, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffc2d4';
+      ctx.beginPath(); ctx.moveTo(ax + 2, 0); ctx.lineTo(ax - 22, 18); ctx.lineTo(ax + 12, 16); ctx.lineTo(ax + 26, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Main huge glossy 3D-shaded Ruby-Rose Heart Balloon
+    const hGrad = ctx.createRadialGradient(-28, -32, 10, 0, -6, 118);
+    hGrad.addColorStop(0, '#ff8fab');
+    hGrad.addColorStop(0.32, '#f43f5e');
+    hGrad.addColorStop(0.72, '#e11d48');
+    hGrad.addColorStop(1, '#7f1d38');
+    ctx.fillStyle = hGrad;
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.72)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 74);
+    ctx.bezierCurveTo(-92, 22, -110, -44, -64, -76);
+    ctx.bezierCurveTo(-34, -96, -8, -76, 0, -52);
+    ctx.bezierCurveTo(8, -76, 34, -96, 64, -76);
+    ctx.bezierCurveTo(110, -44, 92, 22, 0, 74);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner luminescence before pop
+    if (crackLevel > 0) {
+      const innerGlow = ctx.createRadialGradient(0, -10, 2, 0, -10, 88);
+      innerGlow.addColorStop(0, 'rgba(255, 250, 230, ' + (crackLevel * 0.78) + ')');
+      innerGlow.addColorStop(0.55, 'rgba(253, 230, 138, ' + (crackLevel * 0.35) + ')');
+      innerGlow.addColorStop(1, 'rgba(253, 230, 138, 0)');
+      ctx.fillStyle = innerGlow;
+      ctx.fill();
+    }
+
+    // Specular balloon highlight
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-58, -48);
+    ctx.quadraticCurveTo(-72, -20, -54, 12);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath(); ctx.ellipse(-42, -56, 8, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+
+    // Glowing golden crack lines spreading from pierced center
+    if (crackLevel > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 250, 220, ' + Math.min(1, crackLevel * 1.1) + ')';
+      ctx.lineWidth = 2.6 + crackLevel * 2;
+      ctx.shadowColor = '#fde68a';
+      ctx.shadowBlur = 12;
+      const branches = [
+        [[0, -6], [-24, -22], [-46, -16]],
+        [[0, -6], [28, -28], [52, -18]],
+        [[0, -6], [-18, 22], [-34, 42]],
+        [[0, -6], [24, 24], [40, 38]]
+      ];
+      for (let i = 0; i < branches.length; i++) {
+        const br = branches[i];
+        ctx.beginPath();
+        ctx.moveTo(br[0][0], br[0][1]);
+        ctx.lineTo(br[1][0], br[1][1]);
+        if (crackLevel > 0.45) ctx.lineTo(br[2][0], br[2][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // FRONT half of stuck arrow (shaft + ruby heart arrowhead exiting top-right!)
+    if (showArrow) {
+      ctx.save();
+      ctx.rotate(ang);
+      const axEnd = 136 + arrowRecoil;
+      // Entry sparkle ring on heart face
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(42, 0, 5, 11, 0, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(42, 0); ctx.lineTo(axEnd, 0); ctx.stroke();
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(42, -1.5); ctx.lineTo(axEnd, -1.5); ctx.stroke();
+
+      // Faceted ruby-gold heart arrowhead
+      ctx.save();
+      ctx.translate(axEnd + 10, 0);
+      ctx.rotate(Math.PI / 2);
+      drawTinyHeart(ctx, 0, 0, 1.35, '#fbbf24', '#fffbeb');
+      drawTinyHeart(ctx, 0, -2, 0.72, '#e11d48', null);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function renderIntro(dt) {
+    introTime += dt;
+    drawBackdrop();
+    updateAndDrawBgPetals(dt);
+
+    const t = introTime;
+    const minDim = Math.min(W, H);
+    const baseS = Math.max(0.75, Math.min(1.22, minDim / 480));
+
+    // Shot 1 (0.0s - 2.5s): ONLY the angelic winged cherub drawing & releasing arrow
+    if (t < 2.5) {
+      const pull = Math.min(1, t / 1.95);
+      const released = t >= 2.0;
+      if (released && !soundFlags.twang) {
+        soundFlags.twang = true;
+        playHarpTwang();
+        spawnFeatherPuff(W * 0.34, H * 0.56, 12);
+      }
+      drawCherub(W * 0.30, H * 0.62, baseS, t, pull, released);
+
+      // Arrow streaking off screen upper-right (2.0s - 2.5s)
+      if (released) {
+        const ft = (t - 2.0) / 0.5;
+        const ax = W * 0.36 + ft * (W * 0.85);
+        const ay = H * 0.54 - ft * (H * 0.62);
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(-0.56);
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(42, 0); ctx.stroke();
+        drawTinyHeart(ctx, 48, 0, 0.85, '#f43f5e', '#fde68a');
+        ctx.drawImage(whiteSpark, 20, -28, 56, 56);
+        ctx.restore();
+      }
+    }
+    // Shot 2 (2.5s - 4.35s): Camera flies along with the speeding arrow
+    else if (t < 4.35) {
+      const ft = (t - 2.5) / 1.85;
+      // Diagonal rushing wind speed lines
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 232, 238, 0.42)';
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 24; i++) {
+        const speed = 1100 + (i % 5) * 260;
+        const ox = ((W * 1.4 - ((t * speed + i * 173) % (W * 1.8))));
+        const oy = (((i * 97 + t * speed * 0.62) % (H * 1.4)) - H * 0.2);
+        ctx.lineWidth = (i % 3 === 0) ? 2.4 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(ox - 95, oy + 62);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Target heart rushes in from ahead during 3.75s - 4.35s
+      if (t > 3.75) {
+        const ht = (t - 3.75) / 0.6;
+        const hs = (0.18 + ht * ht * 0.88) * baseS;
+        const hx = W * 0.92 - ht * (W * 0.42);
+        const hy = H * 0.16 + ht * (H * 0.31);
+        drawGlossyHeartBalloon(hx, hy, hs, hs, 0, 0, false, 0);
+      }
+
+      // Golden ribbon wake behind speeding arrow
+      const ax = W * 0.44 + Math.sin(t * 9) * 5;
+      const ay = H * 0.50 + Math.cos(t * 8) * 4;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(-0.58);
+      const trail = ctx.createLinearGradient(-220, 0, 0, 0);
+      trail.addColorStop(0, 'rgba(253,230,138,0)');
+      trail.addColorStop(0.7, 'rgba(255,143,171,0.55)');
+      trail.addColorStop(1, 'rgba(255,251,235,0.95)');
+      ctx.strokeStyle = trail; ctx.lineWidth = 10 * baseS; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-210 * baseS, 0); ctx.lineTo(-40 * baseS, 0); ctx.stroke();
+
+      // Arrow
+      ctx.scale(baseS * 1.15, baseS * 1.15);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(-88, 0); ctx.lineTo(52, 0); ctx.stroke();
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-88, -1.5); ctx.lineTo(52, -1.5); ctx.stroke();
+      ctx.fillStyle = '#fff5f7';
+      ctx.beginPath(); ctx.moveTo(-78, 0); ctx.lineTo(-104, -14); ctx.lineTo(-68, -10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffc2d4';
+      ctx.beginPath(); ctx.moveTo(-78, 0); ctx.lineTo(-104, 14); ctx.lineTo(-68, 10); ctx.closePath(); ctx.fill();
+      ctx.save();
+      ctx.translate(58, 0); ctx.rotate(Math.PI / 2);
+      drawTinyHeart(ctx, 0, 0, 1.15, '#fbbf24', '#fffbeb');
+      drawTinyHeart(ctx, 0, -2, 0.62, '#e11d48', null);
+      ctx.restore();
+      ctx.restore();
+    }
+    // Shot 3 (4.35s - 5.45s): Arrow sticks diagonally inside the heart!
+    else if (t < 5.45) {
+      if (!soundFlags.impact) { soundFlags.impact = true; playImpactChime(); }
+      const it = t - 4.35;
+      const damp = Math.exp(-it * 6.5);
+      const sx = baseS * (1.06 + Math.sin(it * 24) * 0.14 * damp);
+      const sy = baseS * (1.06 - Math.sin(it * 24) * 0.14 * damp);
+      const recoil = Math.sin(it * 34) * 14 * damp;
+
+      // Golden impact shockwave ring
+      if (it < 0.75) {
+        const rp = it / 0.75;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253,230,138,' + (1 - rp) + ')';
+        ctx.lineWidth = (1 - rp) * 7;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.47, rp * minDim * 0.46, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      drawGlossyHeartBalloon(W * 0.5, H * 0.47, sx, sy, Math.sin(it * 18) * 0.06 * damp, 0, true, recoil);
+    }
+    // Shot 4 (5.45s - 7.8s): Heart inflates across 3 heartbeat pulses & pops!
+    else {
+      const st = t - 5.45;
+      if (st < 1.75) {
+        const p = st / 1.75;
+        if (st > 0.1 && !soundFlags.hb1) { soundFlags.hb1 = true; playHeartbeat(0); }
+        if (st > 0.65 && !soundFlags.hb2) { soundFlags.hb2 = true; playHeartbeat(0.5); }
+        if (st > 1.2 && !soundFlags.hb3) { soundFlags.hb3 = true; playHeartbeat(1.0); }
+        const pulse = Math.abs(Math.sin(st * Math.PI * 1.8)) * 0.12;
+        const grow = baseS * (1.06 + p * 0.92 + pulse);
+        const crack = p > 0.62 ? (p - 0.62) / 0.38 : 0;
+        const wob = Math.sin(st * 28) * 0.03 * p;
+        drawGlossyHeartBalloon(W * 0.5, H * 0.47, grow + wob, grow - wob, Math.sin(st * 19) * 0.04 * p, crack, true, 0);
+      } else {
+        if (!soundFlags.pop) {
+          soundFlags.pop = true;
+          playPopAndGlissando();
+          triggerPopBurst(W * 0.5, H * 0.47);
+        }
+        const pt = st - 1.75;
+        // White-blush flash veil
+        if (pt < 0.45) {
+          ctx.fillStyle = 'rgba(255, 240, 244, ' + (Math.max(0, 1 - pt / 0.45) * 0.88) + ')';
+          ctx.fillRect(0, 0, W, H);
+        }
+        // Dual expanding shockwave rings
+        for (let k = 0; k < 2; k++) {
+          const rp = Math.min(1, Math.max(0, (pt - k * 0.08) / 0.58));
+          if (rp > 0 && rp < 1) {
+            ctx.strokeStyle = k === 0 ? 'rgba(253,230,138,' + (1 - rp) + ')' : 'rgba(255,143,171,' + (1 - rp) + ')';
+            ctx.lineWidth = (1 - rp) * (k === 0 ? 8 : 5);
+            ctx.beginPath(); ctx.arc(W * 0.5, H * 0.47, rp * Math.max(W, H) * 0.62, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Draw floating feather puffs
+    for (let i = 0; i < looseFeathers.length; i++) {
+      const f = looseFeathers[i];
+      if (!f.active) continue;
+      f.life += dt;
+      if (f.life >= f.maxLife) { f.active = false; continue; }
+      f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 18 * dt; f.rot += f.vr * dt;
+      drawFeather(f.x, f.y, f.s, f.rot, 1 - f.life / f.maxLife);
+    }
+
+    // Draw pop burst shower
+    for (let i = 0; i < MAX_BURST; i++) {
+      const b = burstItems[i];
+      if (!b.active) continue;
+      b.life += dt;
+      if (b.life >= b.maxLife) { b.active = false; continue; }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      b.vy += 240 * dt;
+      b.vx *= 0.985;
+      b.rot += b.vr * dt;
+      ctx.globalAlpha = Math.max(0, 1 - b.life / b.maxLife);
+      if (b.type === 0) {
+        drawPetalShape(b.x, b.y, b.s, b.rot, b.col);
+      } else if (b.type === 1) {
+        drawTinyHeart(ctx, b.x, b.y, b.s * 0.45, b.col, null);
+      } else {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+        ctx.fillStyle = b.col; ctx.fillRect(-5 * b.s, -2 * b.s, 10 * b.s, 4 * b.s);
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    if (introTime >= INTRO_DURATION) enterStage3();
+  }
+
+  function quintic(t) {
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
+  function renderStage3(dt) {
+    drawBackdrop();
+
+    // Update 3D camera with damping & gentle idle auto-orbit
+    if (!isDragging && activeTouches.size === 0) {
+      targetRotY += velY;
+      targetRotX = Math.max(-0.62, Math.min(0.72, targetRotX + velX));
+      velY *= 0.93;
+      velX *= 0.93;
+      if (elapsed - lastInteractTime > 2.5) {
+        targetRotY += 0.14 * dt;
+      }
+    }
+    rotY += (targetRotY - rotY) * 0.12;
+    rotX += (targetRotX - rotX) * 0.12;
+    zoom += (targetZoom - zoom) * 0.1;
+
+    // 1. Delicate tilted 3D rose-gold filigree halo rings orbiting (0,0,0)
+    const ringConfigs = [
+      { r: 245, tilt: 0.25, speed: 0.18, col: 'rgba(253, 230, 138, 0.32)' },
+      { r: 272, tilt: -0.32, speed: -0.14, col: 'rgba(255, 143, 171, 0.28)' }
+    ];
+    for (let rc = 0; rc < ringConfigs.length; rc++) {
+      const cfg = ringConfigs[rc];
+      ctx.fillStyle = cfg.col;
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2 + elapsed * cfg.speed;
+        const x = Math.cos(a) * cfg.r;
+        const y = Math.sin(a) * cfg.r * Math.sin(cfg.tilt);
+        const z = Math.sin(a) * cfg.r * Math.cos(cfg.tilt);
+        const pr = project3D(x, y, z);
+        if (pr) {
+          const sz = (i % 8 === 0 ? 3.4 : 1.7) * pr.s;
+          ctx.fillRect(pr.x - sz / 2, pr.y - sz / 2, sz, sz);
+        }
+      }
+    }
+
+    // 2. 3D Spherical Atmosphere (petals, bokeh, fairy lights)
+    for (let i = 0; i < atmoItems.length; i++) {
+      const a = atmoItems[i];
+      a.y -= dt * (a.type === 1 ? 10 : 3);
+      if (a.y < -280) a.y = 280;
+      const pr = project3D(a.x, a.y, a.z);
+      if (!pr) continue;
+      if (a.type === 0) {
+        const tw = 0.45 + 0.55 * Math.sin(elapsed * 2.6 + a.phase);
+        ctx.globalAlpha = tw * Math.min(1, pr.s * 0.9);
+        ctx.fillStyle = a.col;
+        const sz = Math.max(1.2, 2.3 * pr.s);
+        ctx.fillRect(pr.x - sz / 2, pr.y - sz / 2, sz, sz);
+      } else if (a.type === 1) {
+        ctx.globalAlpha = Math.min(0.85, pr.s * 0.72);
+        drawPetalShape(pr.x, pr.y, pr.s * 0.65, a.rot + elapsed * 0.9, a.col);
+      } else {
+        const r = 22 * pr.s;
+        ctx.globalAlpha = 0.24 * Math.min(1, pr.s);
+        ctx.drawImage(i % 4 === 0 ? goldBokeh : roseBokeh, pr.x - r, pr.y - r, r * 2, r * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 3. Morphing Loop Timing
+    if (!isMorphing) {
+      formTimer += dt;
+      if (formTimer >= HOLD_DURATION) {
+        formTimer = 0;
+        triggerMorph();
+      }
+    } else {
+      morphTimer += dt;
+      const overall = morphTimer / MORPH_DURATION;
+      if (overall >= 1.32) {
+        isMorphing = false;
+        currentForm = nextForm;
+        morphTimer = 0;
+        for (let i = 0; i < P_COUNT; i++) {
+          pX[i] = targets[currentForm][i * 3];
+          pY[i] = targets[currentForm][i * 3 + 1];
+          pZ[i] = targets[currentForm][i * 3 + 2];
+        }
+      }
+    }
+
+    // 4. Update & Project 2,200 3D Heart-Dust Particles
+    const curArr = targets[currentForm];
+    const nxtArr = targets[nextForm];
+    const palCur = formColors[currentForm];
+    const palNxt = formColors[nextForm];
+    const breathe = 1 + Math.sin(elapsed * 2.1) * 0.025;
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < P_COUNT; i++) {
+      let x, y, z, col;
+      if (isMorphing) {
+        const raw = (morphTimer / MORPH_DURATION - pDelay[i]);
+        const localT = Math.max(0, Math.min(1, raw));
+        const e = quintic(localT);
+        const swirl = Math.sin(e * Math.PI) * 58;
+        const sa = pPhase[i] + e * 3.1;
+        x = sX[i] + (nxtArr[i * 3] - sX[i]) * e + Math.cos(sa) * swirl;
+        y = sY[i] + (nxtArr[i * 3 + 1] - sY[i]) * e + Math.sin(sa) * swirl * 0.45;
+        z = sZ[i] + (nxtArr[i * 3 + 2] - sZ[i]) * e + Math.sin(sa) * swirl;
+        col = e < 0.5 ? palCur[i % palCur.length] : palNxt[i % palNxt.length];
+        pX[i] = x; pY[i] = y; pZ[i] = z;
+      } else {
+        x = curArr[i * 3] * breathe;
+        y = curArr[i * 3 + 1] * breathe + Math.sin(elapsed * 1.6 + pPhase[i]) * 2.2;
+        z = curArr[i * 3 + 2] * breathe;
+        col = palCur[i % palCur.length];
+        pX[i] = x; pY[i] = y; pZ[i] = z;
+      }
+      const pr = project3D(x, y, z);
+      if (!pr) continue;
+      const tw = 0.52 + 0.48 * Math.sin(elapsed * 3.2 + pPhase[i]);
+      ctx.globalAlpha = Math.min(1, tw * pr.s * 0.96);
+      if (pIsGlint[i]) {
+        const gs = (12 + tw * 8) * pr.s;
+        ctx.drawImage(whiteSpark, pr.x - gs / 2, pr.y - gs / 2, gs, gs);
+      } else {
+        const sz = Math.max(1.3, pSize[i] * pr.s);
+        ctx.fillStyle = col;
+        ctx.fillRect(pr.x - sz / 2, pr.y - sz / 2, sz, sz);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    // 5. Depth-Sorted Orbiting 3D Romantic Charms
+    projectedCharms.length = 0;
+    for (let i = 0; i < charmData.length; i++) {
+      const ch = charmData[i];
+      ch.angle += ch.speed * dt;
+      const x = Math.cos(ch.angle) * ch.orbitR;
+      const y = ch.yOff + Math.sin(elapsed * 1.8 + i) * 10;
+      const z = Math.sin(ch.angle) * ch.orbitR;
+      const pr = project3D(x, y, z);
+      if (pr) {
+        const size = 76 * pr.s;
+        projectedCharms.push({ x: pr.x, y: pr.y, z: pr.z, s: pr.s, size: size, hitR: size * 0.56, item: ch, sprite: ch.sprite });
+      }
+    }
+    projectedCharms.sort(function (a, b) { return b.z - a.z; });
+    for (let i = 0; i < projectedCharms.length; i++) {
+      const c = projectedCharms[i];
+      ctx.globalAlpha = Math.max(0.55, Math.min(1, c.s * 1.05));
+      ctx.drawImage(c.sprite, c.x - c.size / 2, c.y - c.size / 2, c.size, c.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // 6. Floating Wish Paper Lanterns
+    for (let i = lanterns.length - 1; i >= 0; i--) {
+      const l = lanterns[i];
+      l.y -= l.vy * dt;
+      l.x += Math.sin(elapsed * 1.1 + l.phase) * 10 * dt;
+      if (l.y < -360) {
+        if (i < 2) { l.y = 320; } else { lanterns.splice(i, 1); continue; }
+      }
+      const pr = project3D(l.x, l.y, l.z);
+      if (!pr) continue;
+      const ls = pr.s * 1.1;
+      ctx.drawImage(goldBokeh, pr.x - 42 * ls, pr.y - 42 * ls, 84 * ls, 84 * ls);
+      ctx.fillStyle = 'rgba(255, 224, 196, 0.92)';
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(pr.x - 13 * ls, pr.y - 16 * ls, 26 * ls, 30 * ls, 6 * ls); ctx.fill(); ctx.stroke();
+      drawTinyHeart(ctx, pr.x, pr.y - 1 * ls, 0.36 * ls, '#f43f5e', null);
+      ctx.fillStyle = 'rgba(255, 245, 247, 0.95)';
+      ctx.font = '600 ' + Math.max(9, Math.round(11 * ls)) + 'px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(l.label, pr.x, pr.y + 26 * ls);
+    }
+
+    // 7. Gentle Auto Fireworks + Pooled Additive Spark Pool
+    if (Math.random() < dt * 0.28) {
+      spawnFireworkBurst(W * (0.18 + Math.random() * 0.64), H * (0.16 + Math.random() * 0.28), Math.random() < 0.55);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < MAX_SPARKS; i++) {
+      const sp = fw[i];
+      if (!sp.active) continue;
+      sp.life += dt;
+      if (sp.life >= sp.maxLife) { sp.active = false; continue; }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vy += 88 * dt;
+      sp.vx *= 0.985;
+      const a = 1 - sp.life / sp.maxLife;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = sp.col;
+      const sz = sp.s * (0.5 + a * 0.6);
+      ctx.fillRect(sp.x - sz / 2, sp.y - sz / 2, sz, sz);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    const dt = Math.min(0.05, (ts - lastTime) / 1000);
+    lastTime = ts;
+    elapsed += dt;
+
+    if (appStage === 1) {
+      drawBackdrop();
+      updateAndDrawBgPetals(dt);
+    } else if (appStage === 2) {
+      renderIntro(dt);
+    } else {
+      renderStage3(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
